@@ -5,6 +5,7 @@
 //! are plain `.css` files. `docs/THEMES.md` lists the selectors.
 
 mod css;
+pub mod editor;
 pub mod library;
 
 use std::path::{Path, PathBuf};

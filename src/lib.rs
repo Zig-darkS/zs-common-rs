@@ -8,6 +8,7 @@ pub mod autostart;
 pub mod console;
 pub mod instance;
 pub mod menu_theme;
+pub mod path;
 #[cfg(feature = "theme")]
 pub mod theme;
 

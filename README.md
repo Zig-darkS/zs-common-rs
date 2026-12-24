@@ -9,7 +9,8 @@ Code shared by [Geminika](https://github.com/Zig-darkS/zs-geminika-rs) and
 | `autostart` | start at sign-in through the `Run` registry key |
 | `console` | close a console that Windows opened only for this process |
 | `instance` | one running copy per user |
-| `theme` | CSS themes for `egui` windows (feature `theme`) |
+| `theme` | CSS themes for `egui` windows and the Themes settings tab (feature `theme`) |
+| `path` | paths shown with forward slashes |
 
 ```toml
 zs-common = { git = "https://github.com/Zig-darkS/zs-common-rs" }

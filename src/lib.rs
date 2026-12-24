@@ -8,6 +8,8 @@ pub mod autostart;
 pub mod console;
 pub mod instance;
 pub mod menu_theme;
+#[cfg(feature = "theme")]
+pub mod theme;
 
 /// Why the system refused.
 #[derive(Debug, thiserror::Error)]

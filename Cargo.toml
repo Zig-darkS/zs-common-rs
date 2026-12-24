@@ -7,7 +7,12 @@ description = "Operating system integration shared by Zig-darkS applications"
 license = "MIT"
 publish = false
 
+[features]
+# CSS themes for `egui` applications.
+theme = ["dep:egui"]
+
 [dependencies]
+egui = { version = "0.37", optional = true, default-features = false, features = ["default_fonts"] }
 thiserror = "2"
 tracing = "0.1"
 

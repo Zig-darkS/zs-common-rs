@@ -8,7 +8,7 @@ Rules for AI agents and humans working in this repository.
 - Every module compiles on Linux and Windows; Windows-only features are stubbed
   elsewhere.
 - `unsafe` needs a `SAFETY` comment and a narrowly scoped `#[allow(unsafe_code)]`.
-- Before committing: `cargo fmt`, `cargo clippy --all-targets -- -D warnings`,
-  `cargo test`. CI repeats them on Windows.
+- Before committing: `cargo fmt`, `cargo clippy --all-features --all-targets -- -D warnings`,
+  `cargo test --all-features`. CI repeats them on Windows.
 - Applications depend on this crate by git revision, so a change reaches them
   only when they update it.

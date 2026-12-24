@@ -1,14 +1,21 @@
-# Zig-darkS repo template
-### feel free to clone it (and change Zig-darkS to your name in [LICENSE](LICENSE))
+# zs-common
 
-[README.md](README.md) — Project rules or something
+Code shared by [Geminika](https://github.com/Zig-darkS/zs-geminika-rs) and
+[Sound-Router](https://github.com/Zig-darkS/zs-sr).
 
-[AGENTS.md](AGENTS.md) — Project rules for AI agents, and for repomix
+| Module | What it does |
+| --- | --- |
+| `menu_theme` | dark tray and popup menus |
+| `autostart` | start at sign-in through the `Run` registry key |
+| `console` | close a console that Windows opened only for this process |
+| `instance` | one running copy per user |
 
-[_open-PS-here.bat](_open-PS-here.bat) — Opens windows terminal(or ps1, but why wouldn't you download windows terminal?) and you use how u want
+```toml
+zs-common = { git = "https://github.com/Zig-darkS/zs-common-rs" }
+```
 
-[_run-repomix.bat](_run-repomix.bat) — Runs repomix using config [repomix.config.json](repomix.config.json) and creating output file [_repomix-output.xml](_repomix-output.xml)
+The features exist on Windows; everything also compiles on Linux.
 
-[TODO.md](TODO.md) — Todo list for the project
+## License
 
-I am not going to explain what is [.gitignore](.gitignore) or [extensions.json](.vscode/extensions.json), you are on your own. Good luck
+[MIT](LICENSE)

@@ -9,3 +9,4 @@ desktop.ini
 *~
 *.log
 zzz.ignore.*
+/target/

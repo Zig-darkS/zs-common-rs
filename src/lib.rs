@@ -1,0 +1,26 @@
+#![deny(unsafe_code)]
+
+//! Operating system integration shared by Zig-darkS applications.
+//!
+//! Every module compiles on all systems; the features themselves exist on Windows.
+
+pub mod autostart;
+pub mod console;
+pub mod instance;
+pub mod menu_theme;
+
+/// Why the system refused.
+#[derive(Debug, thiserror::Error)]
+pub enum PlatformError {
+    /// The feature exists on Windows only.
+    #[error("{0} is only available on Windows")]
+    Unsupported(&'static str),
+    /// A system call failed.
+    #[error("{what}: {reason}")]
+    System {
+        /// What was being done.
+        what: &'static str,
+        /// System message.
+        reason: String,
+    },
+}

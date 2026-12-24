@@ -1,0 +1,20 @@
+[package]
+name = "zs-common"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "Operating system integration shared by Zig-darkS applications"
+license = "MIT"
+publish = false
+
+[dependencies]
+thiserror = "2"
+tracing = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Console",
+    "Win32_System_LibraryLoader",
+] }
+winreg = "0.56"

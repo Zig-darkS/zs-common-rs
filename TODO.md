@@ -1,3 +1,6 @@
-- [ ] Fill the [README.md](README.md)
-- [ ] Fill the [AGENTS.md](AGENTS.md)
-- [ ] Fill the [LICENSE](LICENSE) if it's doesn't supposed to be MIT
+# TODO
+
+- [x] Menu theme, autostart, console and single instance modules
+- [ ] Verify dark menus on a real Windows desktop
+- [ ] Tray icon with a menu that each application describes
+- [ ] Themes shared with Sound-Router

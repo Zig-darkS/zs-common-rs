@@ -42,11 +42,26 @@ fn section(ui: &mut egui::Ui, title: &str) {
     ui.separator();
 }
 
+/// A check box with an explanation under it.
 fn option(ui: &mut egui::Ui, value: &mut bool, label: &str, hint: &str) {
-    let response = ui.checkbox(value, label);
+    ui.checkbox(value, label);
     if !hint.is_empty() {
-        response.on_hover_text(hint);
+        ui.indent(label, |ui| ui.weak(hint));
     }
+}
+
+/// A check box that is greyed out, with the reason, where it cannot work.
+fn windows_option(
+    ui: &mut egui::Ui,
+    supported: bool,
+    value: &mut bool,
+    label: &str,
+    hint: &str,
+    why_not: &str,
+) {
+    ui.add_enabled_ui(supported, |ui| {
+        option(ui, value, label, if supported { hint } else { why_not });
+    });
 }
 
 fn open_folder(directory: &Path) {
@@ -64,10 +79,14 @@ fn open_folder(directory: &Path) {
 /// Draws the three sections. What changed is seen in the switches.
 pub fn show(ui: &mut egui::Ui, to: Switches<'_>, text: &Text<'_>, logs: Option<&Path>) {
     section(ui, text.startup);
-    ui.add_enabled_ui(autostart::SUPPORTED, |ui| {
-        ui.checkbox(to.autostart, text.autostart)
-            .on_disabled_hover_text(text.windows_only);
-    });
+    windows_option(
+        ui,
+        autostart::SUPPORTED,
+        to.autostart,
+        text.autostart,
+        "",
+        text.windows_only,
+    );
     option(
         ui,
         to.start_minimized,
@@ -77,11 +96,14 @@ pub fn show(ui: &mut egui::Ui, to: Switches<'_>, text: &Text<'_>, logs: Option<&
     option(ui, to.start_work, text.start_work, text.start_work_hint);
 
     section(ui, text.window);
-    ui.add_enabled_ui(tray::SUPPORTED, |ui| {
-        ui.checkbox(to.close_to_tray, text.close_to_tray)
-            .on_hover_text(text.close_to_tray_hint)
-            .on_disabled_hover_text(text.windows_only);
-    });
+    windows_option(
+        ui,
+        tray::SUPPORTED,
+        to.close_to_tray,
+        text.close_to_tray,
+        text.close_to_tray_hint,
+        text.windows_only,
+    );
     option(
         ui,
         to.single_instance,

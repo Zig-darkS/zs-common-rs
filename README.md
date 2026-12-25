@@ -21,3 +21,11 @@ The features exist on Windows; everything also compiles on Linux.
 ## License
 
 [MIT](LICENSE)
+
+## Application shell (`app` feature)
+
+- `window::MainWindow` — start minimized, close to the tray, come back from it, one running copy
+- `tray::Tray` — a tray icon with a menu the application describes
+- `logview::Console` — "Show the console": a second window that prints the log and follows it
+- `settings_ui::show` — the Startup, Window and Logs sections of a settings window
+- `profiles` — named sets of settings, their export and the Profiles tab

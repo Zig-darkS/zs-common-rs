@@ -7,10 +7,19 @@
 pub mod autostart;
 pub mod console;
 pub mod instance;
+pub mod logview;
 pub mod menu_theme;
 pub mod path;
+#[cfg(feature = "app")]
+pub mod profiles;
+#[cfg(feature = "app")]
+pub mod settings_ui;
 #[cfg(feature = "theme")]
 pub mod theme;
+#[cfg(feature = "app")]
+pub mod tray;
+#[cfg(feature = "app")]
+pub mod window;
 
 /// Why the system refused.
 #[derive(Debug, thiserror::Error)]

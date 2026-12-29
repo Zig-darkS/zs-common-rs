@@ -21,6 +21,8 @@ const PERIOD: Duration = Duration::from_millis(200);
 /// How long a closed window has to stay closed before it counts as the user's
 /// wish: at sign-out the console goes away just before the application does.
 const CLOSED_AFTER: Duration = Duration::from_secs(2);
+/// How often to ask whether the window is still there.
+const CHECK_PERIOD: Duration = Duration::from_millis(500);
 
 /// If this process was started to be the console, shows the log until the
 /// window is closed and never returns.
@@ -117,6 +119,13 @@ impl Console {
         }
         self.child = Some(command.spawn()?);
         Ok(())
+    }
+
+    /// When to call [`Console::closed_by_user`] again; `None` with no window.
+    /// Closing the console sends the application no event, so an application
+    /// that sleeps between events has to ask for this wake-up.
+    pub fn next_check(&self) -> Option<Duration> {
+        (self.child.is_some() || self.closed_at.is_some()).then_some(CHECK_PERIOD)
     }
 
     /// Returns `true` once when the user has closed the window.

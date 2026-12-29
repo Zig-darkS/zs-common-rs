@@ -6,6 +6,8 @@
 
 pub mod autostart;
 pub mod console;
+#[cfg(feature = "app")]
+pub mod debug;
 pub mod instance;
 pub mod logview;
 pub mod menu_theme;

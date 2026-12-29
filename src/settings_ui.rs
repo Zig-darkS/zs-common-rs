@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::{autostart, path::slashes, tray};
+use crate::{autostart, path::slashes, reset, tray};
 
 /// The words of the sections, in the language of the application.
 pub struct Text<'a> {
@@ -36,6 +36,19 @@ pub struct Switches<'a> {
     pub console: &'a mut bool,
 }
 
+/// What the switches are when nothing was changed.
+pub struct Defaults {
+    pub autostart: bool,
+    pub start_minimized: bool,
+    pub start_work: bool,
+    pub close_to_tray: bool,
+    pub single_instance: bool,
+    pub console: bool,
+}
+
+/// The default of one check box and the words of its reset entry.
+type Reset<'a> = Option<(bool, &'a str)>;
+
 fn section(ui: &mut egui::Ui, title: &str) {
     ui.add_space(8.0);
     ui.strong(title);
@@ -43,8 +56,17 @@ fn section(ui: &mut egui::Ui, title: &str) {
 }
 
 /// A check box with an explanation under it.
-fn option(ui: &mut egui::Ui, value: &mut bool, label: &str, hint: &str) {
-    ui.checkbox(value, label);
+fn option(ui: &mut egui::Ui, value: &mut bool, label: &str, hint: &str, back: Reset<'_>) {
+    match back {
+        Some((default, words)) => {
+            reset::menu(ui, value, default, words, |ui, value| {
+                ui.checkbox(value, label);
+            });
+        }
+        None => {
+            ui.checkbox(value, label);
+        }
+    }
     if !hint.is_empty() {
         ui.indent(label, |ui| ui.weak(hint));
     }
@@ -58,9 +80,16 @@ fn windows_option(
     label: &str,
     hint: &str,
     why_not: &str,
+    back: Reset<'_>,
 ) {
     ui.add_enabled_ui(supported, |ui| {
-        option(ui, value, label, if supported { hint } else { why_not });
+        option(
+            ui,
+            value,
+            label,
+            if supported { hint } else { why_not },
+            back,
+        );
     });
 }
 
@@ -78,6 +107,29 @@ fn open_folder(directory: &Path) {
 
 /// Draws the three sections. What changed is seen in the switches.
 pub fn show(ui: &mut egui::Ui, to: Switches<'_>, text: &Text<'_>, logs: Option<&Path>) {
+    draw(ui, to, text, logs, None);
+}
+
+/// [`show`] with a right-click entry that resets a switch; `words` names it.
+pub fn show_resettable(
+    ui: &mut egui::Ui,
+    to: Switches<'_>,
+    text: &Text<'_>,
+    logs: Option<&Path>,
+    defaults: &Defaults,
+    words: &str,
+) {
+    draw(ui, to, text, logs, Some((defaults, words)));
+}
+
+fn draw(
+    ui: &mut egui::Ui,
+    to: Switches<'_>,
+    text: &Text<'_>,
+    logs: Option<&Path>,
+    defaults: Option<(&Defaults, &str)>,
+) {
+    let back = |pick: fn(&Defaults) -> bool| defaults.map(|(d, words)| (pick(d), words));
     section(ui, text.startup);
     windows_option(
         ui,
@@ -86,14 +138,22 @@ pub fn show(ui: &mut egui::Ui, to: Switches<'_>, text: &Text<'_>, logs: Option<&
         text.autostart,
         "",
         text.windows_only,
+        back(|d| d.autostart),
     );
     option(
         ui,
         to.start_minimized,
         text.start_minimized,
         text.start_minimized_hint,
+        back(|d| d.start_minimized),
     );
-    option(ui, to.start_work, text.start_work, text.start_work_hint);
+    option(
+        ui,
+        to.start_work,
+        text.start_work,
+        text.start_work_hint,
+        back(|d| d.start_work),
+    );
 
     section(ui, text.window);
     windows_option(
@@ -103,16 +163,24 @@ pub fn show(ui: &mut egui::Ui, to: Switches<'_>, text: &Text<'_>, logs: Option<&
         text.close_to_tray,
         text.close_to_tray_hint,
         text.windows_only,
+        back(|d| d.close_to_tray),
     );
     option(
         ui,
         to.single_instance,
         text.single_instance,
         text.single_instance_hint,
+        back(|d| d.single_instance),
     );
 
     section(ui, text.logs);
-    option(ui, to.console, text.console, text.console_hint);
+    option(
+        ui,
+        to.console,
+        text.console,
+        text.console_hint,
+        back(|d| d.console),
+    );
     let Some(directory) = logs else {
         return;
     };

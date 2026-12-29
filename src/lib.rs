@@ -14,6 +14,8 @@ pub mod menu_theme;
 pub mod path;
 #[cfg(feature = "app")]
 pub mod profiles;
+#[cfg(feature = "theme")]
+pub mod reset;
 #[cfg(feature = "app")]
 pub mod settings_ui;
 #[cfg(feature = "theme")]

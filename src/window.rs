@@ -88,14 +88,16 @@ impl MainWindow {
 
     /// `has_tray` says whether there is an icon to come back from.
     pub fn update(&mut self, ctx: &egui::Context, start_minimized: bool, has_tray: bool) {
-        if start_minimized {
-            match self.updates {
-                // The window is shown after its first frame, so wait for it.
-                0 => ctx.request_repaint(),
-                1 if has_tray => self.hide(ctx),
-                1 => ctx.send_viewport_cmd(ViewportCommand::Minimized(true)),
-                _ => {}
+        // `eframe` shows the window after painting the first frame and carries
+        // out the commands of that frame right after, so asking now keeps the
+        // window from staying on screen for another frame.
+        if start_minimized && self.updates == 0 {
+            if has_tray {
+                self.hide(ctx);
+            } else {
+                ctx.send_viewport_cmd(ViewportCommand::Minimized(true));
             }
+            ctx.request_repaint();
         }
         self.updates = self.updates.saturating_add(1);
         if self

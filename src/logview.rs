@@ -35,6 +35,8 @@ pub fn run_follower_if_asked() {
         return;
     };
     let title = title.map(|t| t.to_string_lossy().into_owned());
+    // A GUI subsystem binary gets no console from the flag it was started with.
+    crate::console::open();
     let result =
         open_screen(title.as_deref()).and_then(|mut screen| follow(path.as_ref(), &mut screen));
     std::process::exit(i32::from(result.is_err()));

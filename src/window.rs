@@ -7,6 +7,7 @@ use std::{
 };
 
 use egui::ViewportCommand;
+use raw_window_handle::HasWindowHandle;
 
 use crate::instance::{self, Acquired, Instance};
 
@@ -30,6 +31,7 @@ pub struct MainWindow {
     hidden: bool,
     quitting: bool,
     updates: u32,
+    cloak: Option<Cloak>,
 }
 
 impl MainWindow {
@@ -44,7 +46,16 @@ impl MainWindow {
             hidden: false,
             quitting: false,
             updates: 0,
+            cloak: None,
         }
+    }
+
+    /// Keeps the window off the screen until it has been hidden or minimized.
+    /// Call it from the creator of an application that starts minimized:
+    /// `eframe` shows its window with the first frame, before a request to hide
+    /// it can take effect.
+    pub fn cloak(&mut self, window: &impl HasWindowHandle) {
+        self.cloak = Cloak::new(window);
     }
 
     /// Whether the window is hidden or minimized.
@@ -100,6 +111,10 @@ impl MainWindow {
             ctx.request_repaint();
         }
         self.updates = self.updates.saturating_add(1);
+        // By the second update the first frame is over and the window is away.
+        if self.updates > 1 {
+            self.cloak = None;
+        }
         if self
             .instance
             .as_ref()
@@ -111,5 +126,60 @@ impl MainWindow {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             self.hide(ctx);
         }
+    }
+}
+
+/// A window that is "visible" to the program but not drawn on the screen.
+#[cfg(windows)]
+struct Cloak(windows_sys::Win32::Foundation::HWND);
+
+#[cfg(windows)]
+impl Cloak {
+    fn new(window: &impl HasWindowHandle) -> Option<Self> {
+        let raw_window_handle::RawWindowHandle::Win32(handle) =
+            window.window_handle().ok()?.as_raw()
+        else {
+            return None;
+        };
+        let cloak = Self(handle.hwnd.get() as _);
+        cloak.set(true);
+        Some(cloak)
+    }
+
+    #[allow(unsafe_code)]
+    fn set(&self, on: bool) {
+        use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAK, DwmSetWindowAttribute};
+
+        let value = i32::from(on);
+        // SAFETY: the pointer and the size describe `value`, which outlives the
+        // call. A stale window handle only makes the call fail.
+        let result = unsafe {
+            DwmSetWindowAttribute(
+                self.0,
+                DWMWA_CLOAK as u32,
+                (&raw const value).cast(),
+                size_of::<i32>() as u32,
+            )
+        };
+        if result < 0 {
+            tracing::debug!(result, "could not cloak the window");
+        }
+    }
+}
+
+#[cfg(windows)]
+impl Drop for Cloak {
+    fn drop(&mut self) {
+        self.set(false);
+    }
+}
+
+#[cfg(not(windows))]
+struct Cloak;
+
+#[cfg(not(windows))]
+impl Cloak {
+    fn new(_window: &impl HasWindowHandle) -> Option<Self> {
+        None
     }
 }

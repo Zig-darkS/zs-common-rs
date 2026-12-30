@@ -7,7 +7,7 @@ Code shared by [Geminika](https://github.com/Zig-darkS/zs-geminika-rs) and
 | --- | --- |
 | `menu_theme` | dark tray and popup menus |
 | `autostart` | start at sign-in through the `Run` registry key |
-| `console` | close a console that Windows opened only for this process |
+| `console` | open or attach a console in a binary built for the GUI subsystem |
 | `instance` | one running copy per user |
 | `theme` | CSS themes for `egui` windows and the Themes settings tab (feature `theme`) |
 | `path` | paths shown with forward slashes |

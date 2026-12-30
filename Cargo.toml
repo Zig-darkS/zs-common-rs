@@ -12,18 +12,20 @@ publish = false
 theme = ["dep:egui"]
 # What a desktop application with a settings window needs: window and tray
 # behaviour, settings profiles and the shared settings sections.
-app = ["theme", "dep:serde", "dep:serde_json", "dep:tray-icon"]
+app = ["theme", "dep:serde", "dep:serde_json", "dep:tray-icon", "dep:raw-window-handle"]
 
 [dependencies]
 egui = { version = "0.37", optional = true, default-features = false, features = ["default_fonts"] }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
+raw-window-handle = { version = "0.6", optional = true }
 thiserror = "2"
 tracing = "0.1"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
+    "Win32_Graphics_Dwm",
     "Win32_System_Console",
     "Win32_System_LibraryLoader",
 ] }
